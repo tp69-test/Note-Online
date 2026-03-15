@@ -3,101 +3,99 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ghi Chú Nhanh</title>
+    <title>Note Online</title>
     <style>
-        /* Reset CSS để giao diện tràn viền */
-        body, html { margin: 0; padding: 0; height: 100%; font-family: Arial, sans-serif; background: #fff; }
+        body, html { margin: 0; padding: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #fff; }
         
-        /* Giao diện trang chủ */
-        .home-container { max-width: 600px; margin: 40px auto; padding: 20px; }
-        .input-group { display: flex; gap: 10px; margin-bottom: 30px; }
-        .input-group input { flex: 1; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; }
-        .btn-create { padding: 12px 20px; font-size: 16px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; }
-        .note-link { display: block; margin: 12px 0; font-size: 18px; color: #007bff; text-decoration: none; font-weight: bold; padding: 10px; background: #f8f9fa; border-radius: 4px; border-left: 4px solid #007bff; }
+        .home-container { max-width: 500px; margin: 15vh auto; padding: 20px; text-align: center; }
+        .title { font-size: 28px; font-weight: bold; margin-bottom: 10px; color: #333; }
+        .subtitle { color: #666; margin-bottom: 30px; font-size: 15px; }
+        .input-group { display: flex; gap: 10px; }
+        .input-group input { flex: 1; padding: 14px 16px; font-size: 16px; border: 1px solid #d1d5db; border-radius: 8px; outline: none; transition: border-color 0.2s; }
+        .input-group input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .btn-create { padding: 14px 24px; font-size: 16px; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: background 0.2s; white-space: nowrap; }
+        .btn-create:hover { background: #2563eb; }
         
-        /* Giao diện trang ghi chú (Giống note.2fa.live) */
-        .toolbar { display: flex; gap: 10px; padding: 10px 15px; background: #f1f3f4; border-bottom: 1px solid #ddd; align-items: center; flex-wrap: wrap; }
-        .toolbar button, .toolbar a { padding: 8px 15px; font-size: 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; text-decoration: none; }
-        .btn-home { background: #6c757d; color: white; }
-        .btn-copy { background: #007bff; color: white; }
-        .btn-clear { background: #dc3545; color: white; }
-        .status { color: #555; font-size: 14px; margin-left: auto; font-style: italic; }
+        .toolbar { display: flex; gap: 10px; padding: 10px 15px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; align-items: center; flex-wrap: wrap; }
+        .toolbar button { padding: 8px 16px; font-size: 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .btn-copy { background: #e0e7ff; color: #4338ca; }
+        .btn-copy:hover { background: #c7d2fe; }
+        .btn-clear { background: #fee2e2; color: #b91c1c; }
+        .btn-clear:hover { background: #fecaca; }
+        .status { color: #64748b; font-size: 13px; margin-left: auto; }
         
-        /* Khung nhập văn bản tràn viền */
-        textarea { width: 100%; height: calc(100vh - 55px); border: none; padding: 20px; font-size: 16px; resize: none; outline: none; box-sizing: border-box; line-height: 1.5; font-family: monospace; }
+        textarea { width: 100%; height: calc(100vh - 53px); border: none; padding: 20px; font-size: 16px; resize: none; outline: none; box-sizing: border-box; line-height: 1.6; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; color: #1f2937; }
+        
+        @media (prefers-color-scheme: dark) {
+            body, html { background: #121212; color: #e5e7eb; }
+            .title { color: #f3f4f6; }
+            .subtitle { color: #9ca3af; }
+            .input-group input { background: #1f2937; border-color: #374151; color: #f3f4f6; }
+            .input-group input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+            .toolbar { background: #1f2937; border-bottom-color: #374151; }
+            .btn-copy { background: #3730a3; color: #e0e7ff; }
+            .btn-copy:hover { background: #4338ca; }
+            .btn-clear { background: #991b1b; color: #fee2e2; }
+            .btn-clear:hover { background: #b91c1c; }
+            textarea { color: #e5e7eb; background: #121212; }
+            .status { color: #9ca3af; }
+        }
     </style>
 </head>
 <body>
 
-    <div id="app">Đang tải...</div>
+    <div id="app"></div>
 
     <script>
-        // === BẠN HÃY THAY LINK FIREBASE CỦA BẠN VÀO ĐÂY ===
-        const DB_URL = "https://THAY-LINK-FIREBASE-CUA-BAN-VAO-DAY.firebaseio.com/notes";
-
+        const DB_URL = "https://note-online-9738c-default-rtdb.asia-southeast1.firebasedatabase.app/notes";
         const currentPath = window.location.pathname.replace('/', '').trim();
         const appDiv = document.getElementById('app');
 
-        // --- GIAO DIỆN TRANG CHỦ ---
         if (currentPath === "") {
             appDiv.innerHTML = `
                 <div class="home-container">
-                    <h2>Tạo ghi chú mới</h2>
+                    <div class="title">Note Online</div>
+                    <div class="subtitle">Nhập tên đường dẫn để tạo hoặc đi tới ghi chú</div>
                     <div class="input-group">
-                        <input type="text" id="notePath" placeholder="Nhập tên link (VD: tailieu123)...">
-                        <button class="btn-create" onclick="createNote()">Tạo ngay</button>
+                        <input type="text" id="notePath" placeholder="Ví dụ: tailieu123" onkeypress="if(event.key === 'Enter') createNote()">
+                        <button class="btn-create" onclick="createNote()">Mở ghi chú</button>
                     </div>
-                    <h2>Các ghi chú hiện có:</h2>
-                    <div id="noteList">Đang tải danh sách...</div>
                 </div>
             `;
 
-            fetch(`${DB_URL}.json`)
-                .then(res => res.json())
-                .then(data => {
-                    const listDiv = document.getElementById('noteList');
-                    if (!data) {
-                        listDiv.innerHTML = "<p style='color: gray;'>Chưa có ghi chú nào.</p>";
-                        return;
-                    }
-                    listDiv.innerHTML = "";
-                    Object.keys(data).forEach(key => {
-                        listDiv.innerHTML += `<a class="note-link" href="/${key}">/${key}</a>`;
-                    });
-                }).catch(() => document.getElementById('noteList').innerText = "Lỗi kết nối Firebase.");
-
             window.createNote = function() {
                 const path = document.getElementById('notePath').value.trim();
-                if (path) window.location.href = '/' + path;
-                else alert("Vui lòng nhập tên link!");
+                const safePath = path.replace(/[^a-zA-Z0-9-_]/g, '');
+                if (safePath) window.location.href = '/' + safePath;
+                else {
+                    const input = document.getElementById('notePath');
+                    input.style.borderColor = '#ef4444';
+                    setTimeout(() => input.style.borderColor = '', 1500);
+                }
             }
         } 
-        
-        // --- GIAO DIỆN GHI CHÚ TỐI GIẢN ---
         else {
             appDiv.innerHTML = `
                 <div class="toolbar">
-                    <a href="/" class="btn-home">🏠 Trang chủ</a>
-                    <button class="btn-copy" onclick="copyContent()">📋 Copy tất cả</button>
-                    <button class="btn-clear" onclick="clearContent()">🗑️ Xóa tất cả</button>
-                    <span class="status" id="syncStatus">Đang tải dữ liệu...</span>
+                    <button class="btn-copy" onclick="copyContent()">📋 Sao chép</button>
+                    <button class="btn-clear" onclick="clearContent()">🗑️ Xóa sạch</button>
+                    <span class="status" id="syncStatus">Đang tải...</span>
                 </div>
-                <textarea id="noteContent" placeholder="Bắt đầu gõ nội dung vào đây... Web sẽ tự động lưu!"></textarea>
+                <textarea id="noteContent" maxlength="100000" placeholder="Bắt đầu nhập nội dung. Hệ thống tự động lưu..."></textarea>
             `;
 
             const textarea = document.getElementById('noteContent');
             const statusText = document.getElementById('syncStatus');
             let typingTimer;
 
-            // Tải nội dung
             fetch(`${DB_URL}/${currentPath}.json`)
                 .then(res => res.json())
                 .then(data => {
                     if (data) textarea.value = data.content || "";
                     statusText.innerText = data ? "Đã đồng bộ" : "Ghi chú mới";
-                });
+                })
+                .catch(() => statusText.innerText = "Lỗi kết nối");
 
-            // Hàm tự động lưu sau khi ngừng gõ 1 giây
             textarea.addEventListener('input', () => {
                 clearTimeout(typingTimer);
                 statusText.innerText = "Đang gõ...";
@@ -109,34 +107,35 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ content: textarea.value })
                     }).then(() => {
-                        statusText.innerText = "Đã lưu thành công ✓";
+                        statusText.innerText = "Đã lưu";
+                    }).catch(() => {
+                        statusText.innerText = "Lỗi mạng";
                     });
-                }, 1000); // Đợi 1 giây sau khi ngừng gõ mới lưu để tránh lag
+                }, 800); 
             });
 
-            // Hàm Copy tất cả
             window.copyContent = function() {
                 textarea.select();
-                navigator.clipboard.writeText(textarea.value).then(() => {
+                try {
+                    document.execCommand('copy');
                     const originalText = statusText.innerText;
-                    statusText.innerText = "Đã copy vào khay nhớ tạm!";
-                    statusText.style.color = "#28a745";
-                    setTimeout(() => {
-                        statusText.innerText = originalText;
-                        statusText.style.color = "#555";
-                    }, 2000);
-                }).catch(() => alert("Trình duyệt không hỗ trợ copy tự động."));
+                    statusText.innerText = "Đã chép vào bộ nhớ tạm";
+                    setTimeout(() => statusText.innerText = originalText, 2000);
+                } catch (err) {
+                    alert("Trình duyệt không hỗ trợ sao chép tự động");
+                }
             }
 
-            // Hàm Xóa tất cả
             window.clearContent = function() {
-                if (confirm("Bạn có chắc chắn muốn xóa toàn bộ nội dung trong ghi chú này?")) {
+                if (confirm("Xóa toàn bộ nội dung trong ghi chú này?")) {
                     textarea.value = "";
-                    // Kích hoạt lại sự kiện input để nó tự động lưu chuỗi rỗng lên Firebase
                     textarea.dispatchEvent(new Event('input')); 
+                    textarea.focus();
                 }
             }
         }
     </script>
 </body>
 </html>
+
+
